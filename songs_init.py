@@ -11,13 +11,15 @@ DB_PATH = BASE_DIR / "hot100.db"
 
 
 def create_table(connection: sqlite3.Connection) -> None:
+	connection.execute("DROP TABLE IF EXISTS songs_info")
 	connection.execute(
 		"""
-		CREATE TABLE IF NOT EXISTS songs_info (
+		CREATE TABLE songs_info (
 			rank INTEGER PRIMARY KEY,
 			title TEXT NOT NULL,
 			artist TEXT NOT NULL,
-			peak INTEGER NOT NULL
+			peak INTEGER NOT NULL,
+			weeks_out INTEGER NOT NULL
 		)
 		"""
 	)
@@ -33,8 +35,8 @@ def insert_songs(connection: sqlite3.Connection, songs: list[SongInfo]) -> None:
 	connection.execute("DELETE FROM songs_info")
 	connection.executemany(
 		"""
-		INSERT INTO songs_info (rank, title, artist, peak)
-		VALUES (:rank, :title, :artist, :peak)
+		INSERT INTO songs_info (rank, title, artist, peak, weeks_out)
+		VALUES (:rank, :title, :artist, :peak, :weeks_out)
 		""",
 		[song.to_db_dict() for song in songs],
 	)

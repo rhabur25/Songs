@@ -7,6 +7,7 @@ class SongInfo:
 	title: str
 	artist: str
 	peak: int
+	weeks_out: int
 
 	@classmethod
 	def from_csv_row(cls, row: dict) -> "SongInfo":
@@ -15,6 +16,7 @@ class SongInfo:
 			title=row["Title"].strip(),
 			artist=row["Artist"].strip(),
 			peak=int(row["Peak"]),
+			weeks_out=int(row["Weeks Out"]),
 		)
 
 	def to_db_dict(self) -> dict:
@@ -23,4 +25,5 @@ class SongInfo:
 			"title": self.title,
 			"artist": self.artist,
 			"peak": self.peak,
+			"weeks_out": self.weeks_out,
 		}
