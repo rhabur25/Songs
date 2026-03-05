@@ -19,3 +19,24 @@ class SongInfo(SQLModel, table=True):
 			peak=int(row["Peak"]),
 			weeks_out=int(row["Weeks Out"]),
 		)
+
+
+class Extra(SQLModel, table=True):
+	__tablename__ = "Extra"
+
+	id: int | None = Field(default=None, primary_key=True)
+	title: str
+	artist: str
+	lw: str
+	debut_spot: str
+	debut_date: str
+
+	@classmethod
+	def from_csv_row(cls, row: dict) -> "Extra":
+		return cls(
+			title=row["Title"].strip(),
+			artist=row["Artist"].strip(),
+			lw=row["LW"].strip(),
+			debut_spot=row["Debut Spot"].strip(),
+			debut_date=row["Debut Date"].strip(),
+		)
