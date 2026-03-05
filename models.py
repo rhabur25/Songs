@@ -1,9 +1,10 @@
-from dataclasses import dataclass
+from sqlmodel import Field, SQLModel
 
 
-@dataclass(slots=True)
-class SongInfo:
-	rank: int
+class SongInfo(SQLModel, table=True):
+	__tablename__ = "songs_info"
+
+	rank: int = Field(primary_key=True)
 	title: str
 	artist: str
 	peak: int
@@ -18,12 +19,3 @@ class SongInfo:
 			peak=int(row["Peak"]),
 			weeks_out=int(row["Weeks Out"]),
 		)
-
-	def to_db_dict(self) -> dict:
-		return {
-			"rank": self.rank,
-			"title": self.title,
-			"artist": self.artist,
-			"peak": self.peak,
-			"weeks_out": self.weeks_out,
-		}

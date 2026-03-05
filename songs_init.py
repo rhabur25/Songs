@@ -1,6 +1,8 @@
 import csv
-import sqlite3
 from pathlib import Path
+
+from sqlalchemy import text
+from sqlmodel import Session, SQLModel, create_engine
 
 from models import SongInfo
 
@@ -8,21 +10,15 @@ from models import SongInfo
 BASE_DIR = Path(__file__).resolve().parent
 CSV_PATH = BASE_DIR / "songs_info.csv"
 DB_PATH = BASE_DIR / "hot100.db"
+ENGINE = create_engine(f"sqlite:///{DB_PATH}")
 
 
-def create_table(connection: sqlite3.Connection) -> None:
-	connection.execute("DROP TABLE IF EXISTS songs_info")
-	connection.execute(
-		"""
-		CREATE TABLE songs_info (
-			rank INTEGER PRIMARY KEY,
-			title TEXT NOT NULL,
-			artist TEXT NOT NULL,
-			peak INTEGER NOT NULL,
-			weeks_out INTEGER NOT NULL
-		)
-		"""
-	)
+def create_table() -> None:
+	with Session(ENGINE) as session:
+		session.exec(text("DROP TABLE IF EXISTS songs_info"))
+		session.commit()
+
+	SQLModel.metadata.create_all(ENGINE)
 
 
 def load_songs(csv_path: Path) -> list[SongInfo]:
@@ -31,15 +27,10 @@ def load_songs(csv_path: Path) -> list[SongInfo]:
 		return [SongInfo.from_csv_row(row) for row in reader]
 
 
-def insert_songs(connection: sqlite3.Connection, songs: list[SongInfo]) -> None:
-	connection.execute("DELETE FROM songs_info")
-	connection.executemany(
-		"""
-		INSERT INTO songs_info (rank, title, artist, peak, weeks_out)
-		VALUES (:rank, :title, :artist, :peak, :weeks_out)
-		""",
-		[song.to_db_dict() for song in songs],
-	)
+def insert_songs(songs: list[SongInfo]) -> None:
+	with Session(ENGINE) as session:
+		session.add_all(songs)
+		session.commit()
 
 
 def main() -> None:
@@ -48,10 +39,8 @@ def main() -> None:
 
 	songs = load_songs(CSV_PATH)
 
-	with sqlite3.connect(DB_PATH) as connection:
-		create_table(connection)
-		insert_songs(connection, songs)
-		connection.commit()
+	create_table()
+	insert_songs(songs)
 
 	print(f"Inserted {len(songs)} songs into {DB_PATH.name} (table: songs_info)")
 
